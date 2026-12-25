@@ -136,6 +136,15 @@ public:
 	bool ParseCommand(std::string* cmd, const std::string& keyword) { return false; }
 
 	Widget* Viewport = nullptr;
+
+	// Resolution the scene is rendered at. The result is scaled to fit the window when presented.
+	// Zero means use the native pixel size of the window.
+	virtual bool SupportsRenderResolution() const { return false; }
+	int RenderWidth = 0;
+	int RenderHeight = 0;
+	int GetRenderWidth() const;
+	int GetRenderHeight() const;
+
 	bool PrecacheOnFlip = false;
 	float Brightness = 0.5f;
 

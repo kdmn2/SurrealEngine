@@ -35,6 +35,11 @@ Size X11DisplayBackend::GetScreenSize()
 	return GetX11Connection()->GetScreenSize();
 }
 
+Size X11DisplayBackend::GetScreenPixelSize()
+{
+	return GetX11Connection()->GetScreenPixelSize();
+}
+
 void* X11DisplayBackend::StartTimer(int timeoutMilliseconds, std::function<void()> onTimer)
 {
 	return GetX11Connection()->StartTimer(timeoutMilliseconds, onTimer);

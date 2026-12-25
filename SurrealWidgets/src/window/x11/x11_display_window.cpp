@@ -271,15 +271,41 @@ void X11DisplayWindow::Show()
 
 void X11DisplayWindow::ShowFullscreen()
 {
+	SetFullscreenState(true);
 	Show();
+}
 
+void X11DisplayWindow::SetFullscreenState(bool enable)
+{
 	auto connection = GetX11Connection();
-	if (connection->GetAtom("_NET_WM_STATE") != None && connection->GetAtom("_NET_WM_STATE_FULLSCREEN") != None)
+	Atom wmState = connection->GetAtom("_NET_WM_STATE");
+	Atom fullscreenState = connection->GetAtom("_NET_WM_STATE_FULLSCREEN");
+	if (wmState == None || fullscreenState == None || isFullscreen == enable)
+		return;
+
+	if (isMapped)
 	{
-		Atom state = connection->GetAtom("_NET_WM_STATE_FULLSCREEN");
-		XChangeProperty(display, window, connection->GetAtom("_NET_WM_STATE"), XA_ATOM, 32, PropModeReplace, (unsigned char *)&state, 1);
-		isFullscreen = true;
+		// The window manager owns the property while the window is mapped. We have to ask it to change the state.
+		XEvent event = {};
+		event.xclient.type = ClientMessage;
+		event.xclient.window = window;
+		event.xclient.message_type = wmState;
+		event.xclient.format = 32;
+		event.xclient.data.l[0] = enable ? 1 : 0; // _NET_WM_STATE_ADD or _NET_WM_STATE_REMOVE
+		event.xclient.data.l[1] = fullscreenState;
+		event.xclient.data.l[3] = 1; // Request is from a normal application
+		XSendEvent(display, XRootWindow(display, screen), False, SubstructureNotifyMask | SubstructureRedirectMask, &event);
 	}
+	else if (enable)
+	{
+		XChangeProperty(display, window, wmState, XA_ATOM, 32, PropModeReplace, (unsigned char *)&fullscreenState, 1);
+	}
+	else
+	{
+		XDeleteProperty(display, window, wmState);
+	}
+
+	isFullscreen = enable;
 }
 
 bool X11DisplayWindow::IsWindowFullscreen()
@@ -304,8 +330,8 @@ void X11DisplayWindow::ShowMinimized()
 
 void X11DisplayWindow::ShowNormal()
 {
+	SetFullscreenState(false);
 	Show();
-	isFullscreen = false;
 }
 
 void X11DisplayWindow::SetWindowResizable(bool enable)

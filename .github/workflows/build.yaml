@@ -21,13 +21,13 @@ jobs:
         - name: Linux GCC 12
           os: ubuntu-22.04
           extra_options: -DCMAKE_C_COMPILER=gcc-12 -DCMAKE_CXX_COMPILER=g++-12
-          deps_cmdline: sudo apt update && sudo apt install libsdl2-dev libx11-dev libopenal-dev
+          deps_cmdline: sudo apt update && sudo apt install libsdl2-dev libx11-dev libxrandr-dev libopenal-dev
           build_type: RelWithDebInfo
 
         - name: Linux Clang 15
           os: ubuntu-22.04
           extra_options: -DCMAKE_C_COMPILER=clang-15 -DCMAKE_CXX_COMPILER=clang++-15
-          deps_cmdline: sudo apt-get update && sudo apt-get install clang-15 libsdl2-dev libx11-dev libopenal-dev
+          deps_cmdline: sudo apt-get update && sudo apt-get install clang-15 libsdl2-dev libx11-dev libxrandr-dev libopenal-dev
           build_type: RelWithDebInfo
 
         - name: macOS arm64

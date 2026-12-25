@@ -26,15 +26,15 @@ Use CMake to build the project. Development versions of the following packages a
 
 #### Ubuntu
 
-    # apt install cmake g++ libasound-dev libopenal-dev libdbus-1-dev libsdl3-dev libxkbcommon-dev waylandpp-dev
+    # apt install cmake g++ libasound-dev libopenal-dev libdbus-1-dev libsdl3-dev libxrandr-dev libxkbcommon-dev waylandpp-dev
 
 #### Arch Linux
 
-    # pacman -S libx11 gcc git cmake sdl3 alsa-lib waylandpp
+    # pacman -S libx11 libxrandr gcc git cmake sdl3 alsa-lib waylandpp
 
 #### Fedora
 
-    # dnf install libX11 libX11-devel libxkbcommon libxkbcommon-devel SDL3-devel openal-soft-devel alsa-lib-devel waylandpp waylandpp-devel
+    # dnf install libX11 libX11-devel libXrandr-devel libxkbcommon libxkbcommon-devel SDL3-devel openal-soft-devel alsa-lib-devel waylandpp waylandpp-devel
 
 ### After installing prerequisites
 

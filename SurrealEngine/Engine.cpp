@@ -1659,8 +1659,9 @@ void Engine::OnWindowMouseMove(const Point& pos)
 
 	if (engine->LaunchInfo.ue1Version > 219)
 	{
-		viewport->WindowsMouseX() = (float)(pos.x * window->GetDpiScale());
-		viewport->WindowsMouseY() = (float)(pos.y * window->GetDpiScale());
+		Point renderPos = window->GetRenderPixelPos(pos);
+		viewport->WindowsMouseX() = (float)renderPos.x;
+		viewport->WindowsMouseY() = (float)renderPos.y;
 	}
 }
 

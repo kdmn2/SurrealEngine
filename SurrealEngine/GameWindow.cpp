@@ -31,16 +31,43 @@ RenderDevice* GameWindow::GetRenderDevice()
 
 int GameWindow::GetPixelWidth()
 {
-	return GetNativePixelWidth();
+	return device->GetRenderWidth();
 }
 
 int GameWindow::GetPixelHeight()
 {
-	return GetNativePixelHeight();
+	return device->GetRenderHeight();
+}
+
+void GameWindow::SetRenderResolution(int width, int height)
+{
+	device->RenderWidth = width;
+	device->RenderHeight = height;
+}
+
+Point GameWindow::GetRenderPixelPos(const Point& pos)
+{
+	double x = pos.x * GetDpiScale();
+	double y = pos.y * GetDpiScale();
+
+	double windowWidth = GetNativePixelWidth();
+	double windowHeight = GetNativePixelHeight();
+	double renderWidth = device->GetRenderWidth();
+	double renderHeight = device->GetRenderHeight();
+	if (windowWidth <= 0.0 || windowHeight <= 0.0 || renderWidth <= 0.0 || renderHeight <= 0.0)
+		return Point(x, y);
+
+	// Same letterboxing as when the scene is presented
+	double scale = std::min(windowWidth / renderWidth, windowHeight / renderHeight);
+	double letterboxX = (windowWidth - renderWidth * scale) * 0.5;
+	double letterboxY = (windowHeight - renderHeight * scale) * 0.5;
+	return Point((x - letterboxX) / scale, (y - letterboxY) / scale);
 }
 
 void GameWindow::ToggleWindowFullscreen(Size newResolution)
 {
+	SetRenderResolution(0, 0);
+
 	if (this->IsFullscreen())
 	{
 		// First switch to normal
@@ -73,9 +100,33 @@ bool GameWindow::GetKeyState(EInputKey key)
 	return Widget::GetKeyState((InputKey)key);
 }
 
-Array<Size> GameWindow::QueryAvailableResolutions() const
+Array<Size> GameWindow::QueryAvailableResolutions()
 {
-	return { DisplayBackend::Get()->GetScreenSize() };
+	// A fullscreen window always covers its screen, so its size is the native resolution
+	bool fullscreen = IsFullscreen();
+	Size native = fullscreen ? Size(GetNativePixelWidth(), GetNativePixelHeight()) : DisplayBackend::Get()->GetScreenPixelSize();
+
+	Array<Size> result;
+
+	// We never change the display mode. In fullscreen the other resolutions need a render device that can scale.
+	if (!fullscreen || device->SupportsRenderResolution())
+	{
+		static const Size commonResolutions[] =
+		{
+			{ 640, 480 }, { 800, 600 }, { 1024, 768 }, { 1280, 720 }, { 1280, 800 }, { 1280, 960 }, { 1280, 1024 },
+			{ 1366, 768 }, { 1440, 900 }, { 1600, 900 }, { 1600, 1200 }, { 1680, 1050 }, { 1920, 1080 }, { 1920, 1200 },
+			{ 2560, 1080 }, { 2560, 1440 }, { 2560, 1600 }, { 2880, 1800 }, { 3440, 1440 }, { 3840, 2160 }
+		};
+
+		for (const Size& resolution : commonResolutions)
+		{
+			if (resolution.width <= native.width && resolution.height <= native.height)
+				AddResolutionIfNotAdded(result, resolution);
+		}
+	}
+
+	AddResolutionIfNotAdded(result, native);
+	return result;
 }
 
 void GameWindow::OnPaint(Canvas* canvas)
@@ -181,7 +232,7 @@ void GameWindow::ExitLoop()
 	DisplayBackend::Get()->ExitLoop();
 }
 
-std::string GameWindow::GetAvailableResolutions() const
+std::string GameWindow::GetAvailableResolutions()
 {
 	std::string result = "";
 
@@ -246,7 +297,7 @@ Size GameWindow::ParseResolutionString(const std::string& resolutionString) cons
 	return Size(width, height);
 }
 
-Size GameWindow::GetClosestResolution(Size resolution) const
+Size GameWindow::GetClosestResolution(Size resolution)
 {
 	auto resolutions = QueryAvailableResolutions();
 
@@ -289,6 +340,14 @@ void GameWindow::SetResolution(const std::string& resolutionString)
 	if (IsFullscreen())
 	{
 		parsedResolution = GetClosestResolution(parsedResolution);
+
+		if (device->SupportsRenderResolution())
+		{
+			bool isNative = parsedResolution == Size(GetNativePixelWidth(), GetNativePixelHeight());
+			SetRenderResolution(isNative ? 0 : (int)parsedResolution.width, isNative ? 0 : (int)parsedResolution.height);
+			return;
+		}
+
 		windowRect.x = 0;
 		windowRect.y = 0;
 	}

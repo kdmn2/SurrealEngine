@@ -126,7 +126,10 @@ public:
 
 	void ToggleWindowFullscreen(Size newResolution);
 
-	std::string GetAvailableResolutions() const;
+	// Converts a mouse position to pixel coordinates in the resolution the game renders at
+	Point GetRenderPixelPos(const Point& pos);
+
+	std::string GetAvailableResolutions();
 	void SetResolution(const std::string& resolutionString);
 
 protected:
@@ -146,10 +149,11 @@ protected:
 	void OnLostFocus() override;
 
 private:
-	Array<Size> QueryAvailableResolutions() const;
+	Array<Size> QueryAvailableResolutions();
 	void AddResolutionIfNotAdded(Array<Size>& resList, Size resolution) const;
 	Size ParseResolutionString(const std::string& resolutionString) const;
-	Size GetClosestResolution(Size resolution) const;
+	Size GetClosestResolution(Size resolution);
+	void SetRenderResolution(int width, int height);
 
 	GameWindowHost* windowHost = nullptr;
 	std::unique_ptr<RenderDevice> device;

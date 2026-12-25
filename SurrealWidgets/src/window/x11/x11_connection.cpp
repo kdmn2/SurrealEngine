@@ -194,6 +194,33 @@ Size X11Connection::GetScreenSize()
 	return Size(disp_width_px / dpiScale, disp_height_px / dpiScale);
 }
 
+Size X11Connection::GetScreenPixelSize()
+{
+	int screen = XDefaultScreen(display);
+
+	// The X11 screen spans all monitors. Ask XRandR for the size of the primary one.
+	int event = 0, error = 0, major = 0, minor = 0;
+	if (XRRQueryExtension(display, &event, &error) && XRRQueryVersion(display, &major, &minor) && (major > 1 || (major == 1 && minor >= 5)))
+	{
+		int count = 0;
+		XRRMonitorInfo* monitors = XRRGetMonitors(display, XRootWindow(display, screen), True, &count);
+		if (monitors)
+		{
+			Size size;
+			for (int i = 0; i < count; i++)
+			{
+				if (i == 0 || monitors[i].primary)
+					size = Size(monitors[i].width, monitors[i].height);
+			}
+			XRRFreeMonitors(monitors);
+			if (size.width > 0 && size.height > 0)
+				return size;
+		}
+	}
+
+	return Size(XDisplayWidth(display, screen), XDisplayHeight(display, screen));
+}
+
 static int64_t GetTimePoint()
 {
 	using namespace std::chrono;

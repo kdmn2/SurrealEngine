@@ -11,6 +11,7 @@
 #include <X11/keysymdef.h>
 #include <X11/XKBlib.h>
 #include <X11/extensions/XInput2.h>
+#include <X11/extensions/Xrandr.h>
 
 class X11DisplayWindow;
 
@@ -39,6 +40,7 @@ public:
 	void StopTimer(void* timerID);
 
 	Size GetScreenSize();
+	Size GetScreenPixelSize();
 
 	Atom GetAtom(const std::string& name);
 

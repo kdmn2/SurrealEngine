@@ -14,6 +14,7 @@ public:
 	void StopTimer(void* timerID) override;
 
 	Size GetScreenSize() override;
+	Size GetScreenPixelSize() override;
 
 	bool IsX11() override { return true; }
 

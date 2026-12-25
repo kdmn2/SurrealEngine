@@ -417,6 +417,9 @@ public:
 
 	virtual Size GetScreenSize() = 0;
 
+	// Size of the primary screen in physical pixels (GetScreenSize is in DPI scaled units)
+	virtual Size GetScreenPixelSize() { return GetScreenSize(); }
+
 	virtual std::unique_ptr<OpenFileDialog> CreateOpenFileDialog(DisplayWindow* owner);
 	virtual std::unique_ptr<SaveFileDialog> CreateSaveFileDialog(DisplayWindow* owner);
 	virtual std::unique_ptr<OpenFolderDialog> CreateOpenFolderDialog(DisplayWindow* owner);

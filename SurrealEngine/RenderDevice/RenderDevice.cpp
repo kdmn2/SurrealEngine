@@ -49,6 +49,16 @@ std::unique_ptr<RenderDevice> RenderDevice::Create(Widget* viewport, RenderAPI r
 	}
 }
 
+int RenderDevice::GetRenderWidth() const
+{
+	return RenderWidth > 0 ? RenderWidth : Viewport->GetNativePixelWidth();
+}
+
+int RenderDevice::GetRenderHeight() const
+{
+	return RenderHeight > 0 ? RenderHeight : Viewport->GetNativePixelHeight();
+}
+
 ////////////////////////////////////////////////////////////////////////////
 
 RenderDeviceCanvas::RenderDeviceCanvas(RenderDevice* device) : device(device)
@@ -61,12 +71,12 @@ void RenderDeviceCanvas::begin(const Colorf& color)
 
 	frame.XB = 0;
 	frame.YB = 0;
-	frame.X = device->Viewport->GetNativePixelWidth();
-	frame.Y = device->Viewport->GetNativePixelHeight();
-	frame.FX = (float)device->Viewport->GetNativePixelWidth();
-	frame.FY = (float)device->Viewport->GetNativePixelHeight();
-	frame.FX2 = (float)device->Viewport->GetNativePixelWidth() * 0.5f;
-	frame.FY2 = (float)device->Viewport->GetNativePixelHeight() * 0.5f;
+	frame.X = device->GetRenderWidth();
+	frame.Y = device->GetRenderHeight();
+	frame.FX = (float)device->GetRenderWidth();
+	frame.FY = (float)device->GetRenderHeight();
+	frame.FX2 = (float)device->GetRenderWidth() * 0.5f;
+	frame.FY2 = (float)device->GetRenderHeight() * 0.5f;
 	frame.Viewport = device->Viewport;
 	frame.FovAngle = 90.0f;
 	frame.ObjectToWorld = mat4::identity();
