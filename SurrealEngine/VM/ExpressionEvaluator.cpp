@@ -7,6 +7,7 @@
 #include "NativeFunc.h"
 #include "Engine.h"
 #include "Package/PackageManager.h"
+#include "Utils/Convert.h"
 #include "Packages/Core/UFunction.h"
 
 ExpressionEvalResult ExpressionEvaluator::Eval(Expression* expr, UObject* self, UObject* context, void* localVariables)
@@ -506,7 +507,7 @@ void ExpressionEvaluator::Expr(StringToIntExpression* expr)
 
 void ExpressionEvaluator::Expr(StringToBoolExpression* expr)
 {
-	Result.Value = ExpressionValue::BoolValue(std::atoi(Eval(expr->Value).Value.ToString().c_str()));
+	Result.Value = ExpressionValue::BoolValue(Convert::script_string_to_bool(Eval(expr->Value).Value.ToString()));
 }
 
 void ExpressionEvaluator::Expr(StringToFloatExpression* expr)

@@ -2,8 +2,14 @@
 #include "Precomp.h"
 #include "Convert.h"
 #include "Exception.h"
+#include "StrTools.h"
 #include <string>
 #include <algorithm>
+
+bool Convert::script_string_to_bool(const std::string& str)
+{
+	return StrTools::equals_ignore_case(str, "true") || std::atoi(str.c_str()) != 0;
+}
 
 int32_t Convert::to_int32(const std::string& str)
 {

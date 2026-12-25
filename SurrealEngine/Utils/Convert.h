@@ -15,4 +15,7 @@ public:
 
 	static float to_float(const std::string& str);
 	static double to_double(const std::string& str);
+
+	// UnrealScript string to bool conversion: "True" in any case, or a non-zero number
+	static bool script_string_to_bool(const std::string& str);
 };

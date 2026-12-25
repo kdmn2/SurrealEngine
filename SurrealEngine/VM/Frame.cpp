@@ -10,6 +10,7 @@
 #include "Engine.h"
 #include "Package/PackageManager.h"
 #include "Utils/AlignedAlloc.h"
+#include "Utils/Convert.h"
 #include "Commandlet/VM/DisassemblyCommandlet.h"
 #include <cassert>
 
@@ -1559,7 +1560,7 @@ ExpressionEvalResult Frame::RunExpr(Expression* statementExpr, UObject* self, UO
 				}
 				else
 				{
-					auto val = std::atoi(PopValue().ToString().c_str()) != 0;
+					auto val = Convert::script_string_to_bool(PopValue().ToString());
 					PushValue(ExpressionValue::BoolValue(val));
 					PopExpr();
 				}
