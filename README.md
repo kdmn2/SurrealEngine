@@ -16,6 +16,7 @@ This fork follows [dpjudas/SurrealEngine](https://github.com/dpjudas/SurrealEngi
 * **More than one resolution to choose from:** the video options list common resolutions up to the native one.
 * **Fullscreen resolutions take effect (Vulkan):** the game renders at the selected resolution and is scaled to fit the screen, with black bars if the aspect ratio differs. The display mode of the monitor is never changed. The other render devices only offer the native resolution in fullscreen.
 * **Working fullscreen on X11:** `StartupFullscreen=True` and the `togglefullscreen` command now ask the window manager for fullscreen in the way it expects, instead of leaving the game in a window.
+* **Detail Textures and Show Decals work:** the video options show the saved state of these settings, and turning them off now removes detail textures and decals from the picture.
 
 The selected resolution is not saved between sessions yet. Building on Linux now also requires the XRandR development package (see [Building.md](Docs/Building.md)).
 
